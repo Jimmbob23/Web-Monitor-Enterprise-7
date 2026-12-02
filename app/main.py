@@ -315,12 +315,20 @@ def site_detail(site_id: int, request: Request, db: Session = Depends(get_db)):
         .all()
     )
 
+    previous = {}
+    if site:
+        for c in changes:
+            if c.status == "changed":
+                prior = db.query(Change).filter(Change.site_id == site_id, Change.id < c.id, Change.status.in_(["baseline", "changed"])).order_by(Change.id.desc()).first()
+                if prior and prior.screenshot_path:
+                    previous[c.id] = prior.screenshot_path
     return templates.TemplateResponse(
         "site.html",
         {
             "request": request,
             "site": site,
             "changes": changes,
+            "previous": previous,
             "recorder_status": macro_recorder.status(site_id),
         },
     )

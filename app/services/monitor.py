@@ -30,7 +30,7 @@ def _run_check_unlocked(db, site_id: int):
         return None
 
     site.url = normalize_url(site.url)
-    stamp = datetime.utcnow().strftime("%Y%m%d-%H%M%S")
+    stamp = datetime.utcnow().strftime("%Y%m%d-%H%M%S-%f")
     shot = settings.screenshot_dir / f"site-{site.id}" / f"{stamp}.png"
     diff = settings.diff_dir / f"site-{site.id}" / f"{stamp}.png"
     change = Change(site_id=site.id, checked_at=datetime.utcnow())
@@ -48,7 +48,7 @@ def _run_check_unlocked(db, site_id: int):
             site.last_status = "baseline"
             change.status = "baseline"
         else:
-            changed, percent = compare_images(Path(site.baseline_path), shot, diff)
+            changed, percent = compare_images(Path(site.baseline_path), shot, diff, site.threshold_percent)
             change.difference_percent = percent
 
             if changed and percent >= site.threshold_percent:
@@ -59,6 +59,8 @@ def _run_check_unlocked(db, site_id: int):
                 site.last_status = "changed"
                 mark_unread(site.id)
             else:
+                shot.unlink(missing_ok=True)
+                diff.unlink(missing_ok=True)
                 change.status = "unchanged"
                 if site.last_status != "changed":
                     site.last_status = "unchanged"
@@ -73,6 +75,9 @@ def _run_check_unlocked(db, site_id: int):
         mark_unread(site.id)
 
     site.last_checked_at = datetime.utcnow()
+    if change.status == "unchanged":
+        db.commit()
+        return None
     db.add(change)
     db.commit()
     db.refresh(change)

@@ -140,16 +140,17 @@
 </div>
 </section>
 
-<h2>Historie</h2>
+<h2>Historie</h2><p class="text-secondary">Neue unveränderte Prüfungen werden nicht archiviert.</p>
 <div class="row g-3">
 {% for c in changes %}
 <div class="col-12 col-md-6 col-xxl-4"><div class="card h-100">
 <div class="card-header d-flex justify-content-between gap-2"><span>{{c.checked_at|berlin_time}} · {{c.status}}</span><form method="post" action="/changes/{{c.id}}/delete" onsubmit="return confirm('Eintrag und Dateien löschen?')"><button class="btn btn-sm btn-outline-danger">Löschen</button></form></div>
-<div class="card-body"><p>Diff: {{c.difference_percent}}% · HTTP {{c.http_status}} · {{c.duration_ms}} ms</p>{% if c.error %}<pre class="text-danger">{{c.error}}</pre>{% endif %}{% if c.screenshot_path %}<a href="{{c.screenshot_path}}" target="_blank"><img class="img-fluid rounded border history-img" src="{{c.screenshot_path}}"></a>{% endif %}{% if c.diff_path %}<p class="mt-2"><a href="{{c.diff_path}}" target="_blank" class="btn btn-sm btn-outline-danger">Diff öffnen</a></p>{% endif %}</div>
+<div class="card-body"><p>Diff: {{c.difference_percent}}% · HTTP {{c.http_status}} · {{c.duration_ms}} ms</p>{% if c.error %}<pre class="text-danger">{{c.error}}</pre>{% endif %}{% if c.screenshot_path %}<a href="{{c.screenshot_path}}" target="_blank"><img class="img-fluid rounded border history-img" src="{{c.screenshot_path}}"></a>{% endif %}{% if previous.get(c.id) and c.screenshot_path %}<details class="mt-2 wm-compare" data-old="{{previous[c.id]}}" data-new="{{c.screenshot_path}}"><summary>Vorher / Nachher vergleichen</summary><div class="wm-comparison-content"></div></details>{% endif %}{% if c.diff_path %}<p class="mt-2"><a href="{{c.diff_path}}" target="_blank" class="btn btn-sm btn-outline-danger">Diff öffnen</a></p>{% endif %}</div>
 </div></div>
 {% else %}<div class="col-12"><div class="alert alert-secondary">Noch keine Historie.</div></div>{% endfor %}
 </div>
 <script src="/static/cron-generator.js"></script>
 <script src="/static/recorder.js"></script>
+<script src="/static/beta3-compare.js"></script>
 {% endif %}
 {% endblock %}

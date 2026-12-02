@@ -91,12 +91,13 @@
 </form>
 
 <h2>Angelegte Monitore</h2>
+<label for="wm-sort">Sortierung</label> <select id="wm-sort" class="form-select w-auto d-inline-block mb-3"><option value="default">Neueste zuerst</option><option value="name">Name A–Z</option><option value="reverse">Name Z–A</option><option value="folder">Ordner / Tags</option><option value="status">Status</option><option value="checked">Letzte Prüfung</option><option value="manual">Manuell (ziehen)</option></select>
 <div class="table-responsive mb-4">
 <table id="monitor-table" class="table table-darkish align-middle">
 <thead><tr><th>Name</th><th>URL</th><th>Ordner/Tags</th><th>Plan</th><th>Status</th><th>Antwort</th><th>Aktionen</th></tr></thead>
 <tbody>
 {% for s in sites %}
-<tr class="{% if not s.enabled %}opacity-50{% endif %}">
+<tr data-id="{{s.id}}" data-unread="{{1 if s.unread_change else 0}}" data-checked="{{s.last_checked_at or ''}}" class="{% if not s.enabled %}opacity-50{% endif %}">
 <td>
   <a href="/sites/{{s.id}}">{{s.name}}</a>
   {% if s.unread_change %}<span class="badge text-bg-danger">Änderung offen</span>{% endif %}
@@ -205,4 +206,5 @@
 </div>
 </details>
 <script src="/static/cron-generator.js"></script>
+<script src="/static/beta3-sort.js"></script>
 {% endblock %}
